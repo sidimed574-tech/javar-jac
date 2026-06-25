@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جعفر جاك - الإدارة المالية والمناديب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary-color: #2c3e50; 
+            --success-color: #27ae60; 
+            --warning-color: #f39c12; 
+            --danger-color: #c0392b; 
+            --bg-color: #f4f6f9; 
+            --border-radius: 12px; 
+        }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-color); margin: 0; padding: 20px; direction: rtl; }
+        .wrapper { max-width: 1400px; margin: 0 auto; }
+        
+        /* الهيدر */
+        .main-header { background: white; padding: 20px; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 25px; border-top: 4px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .main-header h1 { margin: 0; font-size: 22px; color: var(--primary-color); }
+        .header-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+        .drivers-count-badge { background-color: #e3f2fd; color: #0d47a1; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; border: 1px solid #bbdefb; }
+        .debt-summary-badge { background-color: #fde8e8; color: var(--danger-color); padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; border: 1px solid #f8b4b4; }
+        .paid-summary-badge { background-color: #e8f8f0; color: var(--success-color); padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; border: 1px solid #b4f8c8; }
+
+        /* شبكة الإحصائيات (يومي، شهري، سنوي) */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .stats-card { background: white; padding: 20px; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 5px solid #ccc; }
+        .stats-card.day { border-right-color: var(--warning-color); }
+        .stats-card.month { border-right-color: #3498db; }
+        .stats-card.year { border-right-color: var(--success-color); }
+        .stats-card h3 { margin: 0 0 15px 0; font-size: 16px; color: #555; border-bottom: 1px dashed #eee; padding-bottom: 8px; }
+        .stat-line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+        .stat-line strong { color: var(--primary-color); }
+
+        /* لوحة التحكم الجانبية والجداول */
+        .main-content { display: grid; grid-template-columns: 1fr 350px; gap: 25px; }
+        .right-panel, .left-panel { background: white; padding: 20px; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        /* النماذج وأدوات البحث */
+        .panel-title { font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 15px; color: var(--primary-color); padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #666; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: 'Cairo'; }
+        .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-family: 'Cairo'; font-weight: 700; cursor: pointer; color: white; margin-bottom: 8px; }
+        .btn-primary { background: var(--primary-color); }
+        .btn-success { background: var(--success-color); }
+
+        /* الجداول */
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th { background: #f8f9fa; color: #555; padding: 12px; font-size: 13px; border-bottom: 2px solid #eee; }
+        td { padding: 12px; font-size: 13px; border-bottom: 1px solid #eee; vertical-align: middle; }
+        
+        /* شارات الحالة */
+        .status-badge { padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+        .status-badge.active { background: #e8f8f0; color: var(--success-color); }
+        .status-badge.stopped { background: #fdf2f2; color: var(--danger-color); }
+        
+        .action-btn { padding: 5px 8px; border: none; border-radius: 4px; font-family: 'Cairo'; font-size: 11px; font-weight: bold; cursor: pointer; color: white; margin-left: 3px; }
+        .btn-stop { background: var(--danger-color); }
+        .btn-start { background: var(--success-color); }
+        .btn-edit { background: #3498db; }
+        .btn-delete { background: #7f8c8d; }
+        .btn-approve { background: var(--success-color); }
+        .btn-reject { background: var(--danger-color); }
+
+        /* قسم طلبات الشحن */
+        .recharge-section { background: white; padding: 20px; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 25px; }
+        .recharge-section h2 { font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 15px; color: var(--primary-color); padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+        .recharge-filter { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .recharge-filter select, .recharge-filter input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Cairo'; font-size: 13px; }
+        .badge-pending { background: #fef3cd; color: #856404; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+        .badge-completed { background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+        .badge-rejected { background: #f8d7da; color: #721c24; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+        .recharge-count-badge { background-color: #fff3cd; color: #856404; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; border: 1px solid #ffc107; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    
+    <div class="main-header">
+        <h1>💼 لوحة إدارة الخزينة الموحدة وحسابات المناديب (جعفر جاك)</h1>
+        <div class="header-badges">
+            <div class="drivers-count-badge" id="totalDriversCount">🚚 إجمالي المناديب: 0</div>
+            <div class="debt-summary-badge" id="totalCompanyDebts">🛑 مجموع ديون المناديب: 0 أوقية</div>
+            <div class="paid-summary-badge" id="totalCompanyPaid">💰 مجموع الأرصدة المستلمة: 0 أوقية</div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stats-card day">
+            <h3>📅 إحصائيات اليوم الجاري</h3>
+            <div class="stat-line"><span>عدد الطلبات الناجحة:</span> <strong id="dCount">0 طلب</strong></div>
+            <div class="stat-line"><span>إجمالي دخل التوصيل:</span> <strong id="dIncome">0 أوقية</strong></div>
+            <div class="stat-line" style="color: var(--success-color);"><span>صافي أرباح الشركة:</span> <strong id="dCompany">0 أوقية</strong></div>
+        </div>
+        <div class="stats-card month">
+            <h3>📆 إحصائيات الشهر الحالي</h3>
+            <div class="stat-line"><span>عدد الطلبات الناجحة:</span> <strong id="mCount">0 طلب</strong></div>
+            <div class="stat-line"><span>إجمالي دخل التوصيل:</span> <strong id="mIncome">0 أوقية</strong></div>
+            <div class="stat-line" style="color: #3498db;"><span>صافي أرباح الشركة:</span> <strong id="mCompany">0 أوقية</strong></div>
+        </div>
+        <div class="stats-card year">
+            <h3>🗓️ إحصائيات السنة الجارية</h3>
+            <div class="stat-line"><span>عدد الطلبات الناجحة:</span> <strong id="yCount">0 طلب</strong></div>
+            <div class="stat-line"><span>إجمالي دخل التوصيل:</span> <strong id="yIncome">0 أوقية</strong></div>
+            <div class="stat-line" style="color: var(--success-color);"><span>صافي أرباح الشركة:</span> <strong id="yCompany">0 أوقية</strong></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="right-panel">
+            <h2 class="panel-title">🏍️ كشف الحسابات العام والوضعية التشغيلية للمناديب</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم المندوب (ID)</th>
+                        <th>اسم المندوب كامل</th>
+                        <th>رقم الهاتف</th>
+                        <th>النسبة المعتمدة</th>
+                        <th>الحالة التشغيلية</th>
+                        <th>الديون المستحقة</th>
+                        <th>المسجل والمدفوع</th>
+                        <th>إجراءات الإدارة والتعديل</th>
+                    </tr>
+                </thead>
+                <tbody id="driversFinanceTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="left-panel">
+            
+            <h2 class="panel-title">➕ تسجيل مندوب جديد بالمنظومة</h2>
+            <form id="addDriverForm" class="form-group">
+                <div class="form-group"><label>رقم المعرف المخصص (ID):</label><input type="text" id="driverId" required placeholder="مثال: 05"></div>
+                <div class="form-group"><label>اسم المندوب:</label><input type="text" id="driverName" required placeholder="مثال: أحمد سالم"></div>
+                <div class="form-group"><label>رقم هاتف المندوب:</label><input type="tel" id="driverPhone" required placeholder="مثال: 33445566"></div>
+                <div class="form-group">
+                    <label>تحديد نسبة الشركة من المندوب:</label>
+                    <select id="driverRate" required>
+                        <option value="20">20% (النسبة الافتراضية)</option>
+                        <option value="15">15%</option>
+                        <option value="10">10%</option>
+                        <option value="0">0% (بدون نسبة)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">تسجيل وحفظ المندوب فوراً 💾</button>
+            </form>
+
+            <h2 class="panel-title">💵 استلام نقدية وتصفية ديون المندوب</h2>
+            <div class="form-group">
+                <label>اختر المندوب المسدد:</label>
+                <select id="payDriverSelect"><option value="">اختر من القائمة...</option></select>
+            </div>
+            <div class="form-group">
+                <label>المبلغ المستلم كاش (أوقية):</label>
+                <input type="number" id="payAmount" placeholder="مثال: 500">
+            </div>
+            <button class="btn btn-primary" onclick="submitDriverPayment()">تسجيل عملية السداد وتصفية الرصيد 🤝</button>
+
+            <h2 class="panel-title">🔍 الأرشيف والبحث التاريخي للشركة</h2>
+            <div class="form-group">
+                <label>اختر التاريخ المراد فحصه:</label>
+                <input type="date" id="archiveSearchDate">
+            </div>
+            <button class="btn" style="background:#7f8c8d;" onclick="searchCompanyArchive()">عرض إحصاء هذا اليوم 📈</button>
+            
+            <div id="archiveResultBox" style="margin-top:10px; font-size:13px; display:none; background:#f8f9fa; padding:10px; border-radius:6px; border:1px dashed #ccc;">
+                <strong>نتائج الأرشيف للتاريخ المحدد:</strong>
+                <div id="archiveResultContent" style="margin-top:5px; line-height:1.5;"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    </div>
+
+    <!-- قسم طلبات الشحن الواردة من تطبيق المناديب -->
+    <div class="recharge-section">
+        <h2>📥 طلبات الشحن الواردة من المناديب</h2>
+        <div class="recharge-filter">
+            <select id="rechargeFilterStatus" onchange="loadRechargeRequests()">
+                <option value="all">جميع الحالات</option>
+                <option value="pending" selected>قيد الانتظار ⏳</option>
+                <option value="completed">مكتمل ✅</option>
+                <option value="rejected">مرفوض ❌</option>
+            </select>
+            <span class="recharge-count-badge" id="pendingRechargeCount">🔄 طلبات الانتظار: 0</span>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>المندوب</th>
+                        <th>المبلغ (أوقية)</th>
+                        <th>طريقة الدفع</th>
+                        <th>التاريخ</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="rechargeRequestsBody"></tbody>
+            </table>
+        </div>
+        <div id="noRechargeData" style="text-align:center;padding:30px;color:#999;display:none;">
+            <i class="fas fa-inbox" style="font-size:40px;display:block;margin-bottom:10px;"></i>
+            لا توجد طلبات شحن لعرضها
+        </div>
+    </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDJH3B2S01djcIj259OR01TgbdYHmH9j-s",
+        authDomain: "javae-jack.firebaseapp.com",
+        databaseURL: "https://javae-jack-default-rtdb.firebaseio.com",
+        projectId: "javae-jack",
+        storageBucket: "javae-jack.appspot.com",
+        messagingSenderId: "281056816559",
+        appId: "1:281056816559:web:788b8487d97848bab4d35a",
+        measurementId: "G-PFM44F7KDE"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let allDrivers = [];
+    let allCompletedOrders = [];
+
+    document.getElementById('archiveSearchDate').valueAsDate = new Date();
+
+    // 1. جلب بيانات المناديب بشكل حي ومباشر وتحديث العداد
+    db.collection("drivers").onSnapshot((snapshots) => {
+        allDrivers = [];
+        const select = document.getElementById('payDriverSelect');
+        select.innerHTML = '<option value="">اختر من القائمة...</option>';
+
+        snapshots.forEach(doc => {
+            const data = doc.data();
+            data.id = doc.id;
+            allDrivers.push(data);
+
+            let opt = document.createElement('option');
+            opt.value = data.id;
+            opt.innerText = `🏍️ (${data.id}) ${data.name}`;
+            select.appendChild(opt);
+        });
+        
+        document.getElementById('totalDriversCount').innerText = `🚚 إجمالي المناديب: ${allDrivers.length}`;
+        
+        listenToCompletedOrders();
+    });
+
+    // 2. الاستماع للطلبات المكتملة وعزل طلبات التجربة تماماً لحماية الحسابات والأرباح
+    function listenToCompletedOrders() {
+        db.collection("orders").where("status", "==", "مكتمل").onSnapshot((snapshots) => {
+            allCompletedOrders = [];
+            snapshots.forEach(doc => {
+                const data = doc.data();
+                data.id = doc.id;
+
+                const details = (data.order_details || "").toLowerCase();
+                const phone = data.customer_phone || "";
+                const isTestData = details.includes("تجربه") || details.includes("تجربة") || details.includes("test") || details.includes("تطبيق") || phone === "123456" || phone === "";
+                
+                if (!isTestData) {
+                    allCompletedOrders.push(data);
+                }
+            });
+
+            calculateCompanyStats();
+            renderDriversFinanceTable();
+        });
+    }
+
+    // حساب إحصائيات الشركة ودخل العائد التراكمي للنسب المتغيرة لكل مندوب
+    function calculateCompanyStats() {
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfCheckMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const startOfCheckYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+        let dCount = 0, dIncome = 0, dCompany = 0;
+        let mCount = 0, mIncome = 0, mCompany = 0;
+        let yCount = 0, yIncome = 0, yCompany = 0;
+
+        allCompletedOrders.forEach(order => {
+            const time = order.timestamp;
+            const price = parseFloat(order.delivery_price) || 0;
+            
+            const assignedDriver = allDrivers.find(d => d.id === order.assigned_driver_id);
+            const driverRatePercent = assignedDriver && assignedDriver.rate !== undefined ? parseFloat(assignedDriver.rate) : 20;
+            const orderCompanyCut = price * (driverRatePercent / 100);
+
+            if (time >= startOfCheckYear) { yCount++; yIncome += price; yCompany += orderCompanyCut; }
+            if (time >= startOfCheckMonth) { mCount++; mIncome += price; mCompany += orderCompanyCut; }
+            if (time >= startOfToday) { dCount++; dIncome += price; dCompany += orderCompanyCut; }
+        });
+
+        document.getElementById('dCount').innerText = `${dCount} طلب`;
+        document.getElementById('dIncome').innerText = `${dIncome} أوقية`;
+        document.getElementById('dCompany').innerText = `${dCompany.toFixed(0)} أوقية`;
+
+        document.getElementById('mCount').innerText = `${mCount} طلب`;
+        document.getElementById('mIncome').innerText = `${mIncome} أوقية`;
+        document.getElementById('mCompany').innerText = `${mCompany.toFixed(0)} أوقية`;
+
+        document.getElementById('yCount').innerText = `${yCount} طلب`;
+        document.getElementById('yIncome').innerText = `${yIncome} أوقية`;
+        document.getElementById('yCompany').innerText = `${yCompany.toFixed(0)} أوقية`;
+    }
+
+    // بناء وتحديث جدول حسابات وخيارات المناديب كاملة مع احتساب مجاميع الديون والأرصدة الكلية علوياً
+    function renderDriversFinanceTable() {
+        const tbody = document.getElementById('driversFinanceTableBody');
+        tbody.innerHTML = '';
+
+        let globalTotalDebts = 0;
+        let globalTotalPaid = 0;
+
+        allDrivers.forEach(driver => {
+            const currentDriverRate = driver.rate !== undefined ? parseFloat(driver.rate) : 20;
+            
+            let totalOrderDebt = 0;
+            allCompletedOrders.forEach(order => {
+                if (order.assigned_driver_id === driver.id) {
+                    totalOrderDebt += (parseFloat(order.delivery_price) || 0) * (currentDriverRate / 100);
+                }
+            });
+
+            const paidAmount = parseFloat(driver.paid_balance) || 0;
+            const netDebt = totalOrderDebt - paidAmount;
+
+            if (netDebt > 0) {
+                globalTotalDebts += netDebt;
+            }
+            globalTotalPaid += paidAmount;
+
+            const isStopped = driver.status === "موقوف";
+            const statusClass = isStopped ? "status-badge stopped" : "status-badge active";
+            const statusText = isStopped ? "🚫 موقوف" : "✅ نشط";
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${driver.id}</strong></td>
+                <td><strong>${driver.name}</strong></td>
+                <td>${driver.phone}</td>
+                <td><span style="font-weight:bold; color:var(--primary-color);">${currentDriverRate}%</span></td>
+                <td><span class="${statusClass}">${statusText}</span></td>
+                <td style="color:${netDebt > 0 ? 'var(--danger-color)' : 'var(--success-color)'}; font-weight:bold;">
+                    ${netDebt > 0 ? netDebt.toFixed(0) + ' أوقية (عليه)' : Math.abs(netDebt).toFixed(0) + ' أوقية (له)'}
+                </td>
+                <td style="color:#7f8c8d;">${paidAmount.toFixed(0)} أوقية تسويات</td>
+                <td>
+                    ${isStopped ? 
+                        `<button class="action-btn btn-start" onclick="toggleDriverStatus('${driver.id}', 'نشط')">تفعيل</button>` : 
+                        `<button class="action-btn btn-stop" onclick="toggleDriverStatus('${driver.id}', 'موقوف')">إيقاف</button>`
+                    }
+                    <button class="action-btn btn-edit" onclick="editDriverData('${driver.id}', '${driver.name}', '${driver.phone}', '${currentDriverRate}')">تعديل ✏️</button>
+                    <button class="action-btn btn-delete" onclick="deleteDriverFromSystem('${driver.id}', '${driver.name}')">حذف 🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalCompanyDebts').innerText = `🛑 مجموع ديون المناديب: ${globalTotalDebts.toFixed(0)} أوقية`;
+        document.getElementById('totalCompanyPaid').innerText = `💰 مجموع الأرصدة المستلمة: ${globalTotalPaid.toFixed(0)} أوقية`;
+    }
+
+    // تعديل بيانات المندوب ونسبته ورقم هاتفه بشكل موثق وصحيح
+    function editDriverData(driverId, currentName, currentPhone, currentRate) {
+        const newName = prompt(`تعديل اسم المندوب (${driverId}):`, currentName);
+        if (newName === null) return; 
+        
+        const newPhone = prompt(`تعديل رقم هاتف المندوب (${driverId}):`, currentPhone);
+        if (newPhone === null) return; 
+
+        const newRateStr = prompt(`تعديل نسبة الشركة (%) للمندوب (اختر: 20، 15، 10، أو 0):`, currentRate);
+        if (newRateStr === null) return;
+
+        if (newName.trim() === "" || newPhone.trim() === "" || newRateStr.trim() === "") {
+            alert("⚠️ لا يمكن ترك حقول التعديل فارغة!");
+            return;
+        }
+
+        db.collection("drivers").doc(driverId).update({
+            name: newName.trim(),
+            phone: newPhone.trim(),
+            rate: parseFloat(newRateStr) || 0
+        }).then(() => {
+            alert(`✅ تم تحديث بيانات ونسبة المندوب رقم [${driverId}] بنجاح في السيرفر!`);
+        }).catch(err => alert("حدث خطأ أثناء التحديث: " + err.message));
+    }
+
+    function deleteDriverFromSystem(driverId, driverName) {
+        if (confirm(`⚠️ تحذير: هل أنت متأكد تماماً من حذف المندوب [ ${driverName} ] نهائياً من قاعدة بيانات الشركة؟\nهذا الإجراء لا يمكن التراجع عنه!`)) {
+            db.collection("drivers").doc(driverId).delete().then(() => {
+                alert(`🗑️ تم إقصاء وحذف المندوب [ ${driverName} ] من المنظومة بنجاح.`);
+            }).catch(err => alert("حدث خطأ أثناء الحذف: " + err.message));
+        }
+    }
+
+    document.getElementById('addDriverForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('driverId').value.trim();
+        const name = document.getElementById('driverName').value.trim();
+        const phone = document.getElementById('driverPhone').value.trim();
+        const rate = parseFloat(document.getElementById('driverRate').value);
+
+        db.collection("drivers").doc(id).set({
+            name: name,
+            phone: phone,
+            status: "نشط",
+            paid_balance: 0,
+            rate: rate
+        }, { merge: true }).then(() => {
+            alert(`تم تسجيل وحفظ وتفعيل المندوب [${name}] بنجاح بنسبة تشغيل ${rate}% 🎉!`);
+            document.getElementById('addDriverForm').reset();
+        });
+    });
+
+    function toggleDriverStatus(driverId, newStatus) {
+        if(confirm(`هل أنت متأكد من تغيير حالة المندوب إلى [${newStatus}]؟`)) {
+            db.collection("drivers").doc(driverId).update({ status: newStatus });
+        }
+    }
+
+    function submitDriverPayment() {
+        const driverId = document.getElementById('payDriverSelect').value;
+        const amountStr = document.getElementById('payAmount').value.trim();
+
+        if (!driverId || amountStr === "") {
+            alert("⚠️ يرجى اختيار المندوب وكتابة القيمة النقدية المستلمة أولاً!");
+            return;
+        }
+
+        const inputAmount = parseFloat(amountStr);
+        const driverData = allDrivers.find(d => d.id === driverId);
+        const currentPaid = parseFloat(driverData.paid_balance) || 0;
+
+        db.collection("drivers").doc(driverId).update({
+            paid_balance: currentPaid + inputAmount
+        }).then(() => {
+            alert(`✅ تم قيد سداد مالي بنجاح! تم استلام مبلغ ${inputAmount} أوقية من المندوب.`);
+            document.getElementById('payAmount').value = "";
+        });
+    }
+
+    // ========== نظام طلبات الشحن من تطبيق المناديب (Firestore: recharge_requests) ==========
+    let allRechargeRequests = [];
+
+    function loadRechargeRequests() {
+        const filter = document.getElementById('rechargeFilterStatus').value;
+
+        db.collection("recharge_requests").onSnapshot((snapshot) => {
+            allRechargeRequests = [];
+            const tbody = document.getElementById('rechargeRequestsBody');
+            tbody.innerHTML = '';
+
+            let pendingCount = 0;
+
+            snapshot.forEach(doc => {
+                const r = doc.data();
+                r.id = doc.id;
+                const st = (r.status || 'PENDING').toLowerCase();
+                r._status = st;
+                allRechargeRequests.push(r);
+                if (st === 'pending') pendingCount++;
+            });
+
+            // ترتيب حسب التاريخ (الأحدث أولاً)
+            allRechargeRequests.sort((a, b) => {
+                return (b.date || '').localeCompare(a.date || '') * -1;
+            });
+
+            const filtered = filter === 'all' ? allRechargeRequests : allRechargeRequests.filter(r => r._status === filter);
+
+            if (filtered.length === 0) {
+                document.getElementById('noRechargeData').style.display = 'block';
+            } else {
+                document.getElementById('noRechargeData').style.display = 'none';
+                filtered.forEach((r) => {
+                    const st = r._status;
+                    const statusBadge = st === 'completed' ? 'badge-completed' : st === 'rejected' ? 'badge-rejected' : 'badge-pending';
+                    const statusText = st === 'completed' ? 'مكتمل ✅' : st === 'rejected' ? 'مرفوض ❌' : 'قيد الانتظار ⏳';
+                    const methodText = r.bankName || formatRechargeMethod(r.method);
+                    const dateStr = r.date || formatRechargeDate(r.timestamp);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${r.driverName || r.driverId || 'غير معروف'}</strong></td>
+                        <td style="font-weight:bold;color:var(--primary-color);">${r.amount || 0}</td>
+                        <td>${methodText}${r.referenceNumber ? `<br><small style="color:#999;">مرجع: ${r.referenceNumber}</small>` : ''}</td>
+                        <td style="font-size:12px;color:#666;">${dateStr}</td>
+                        <td><span class="${statusBadge}">${statusText}</span></td>
+                        <td>
+                            ${st === 'pending' ? `
+                                <button class="action-btn btn-approve" onclick="approveRecharge('${r.id}', '${r.driverId || ''}', ${r.amount || 0}, '${(r.driverName || '').replace(/'/g, "\\'")}')">موافقة ✅</button>
+                                <button class="action-btn btn-reject" onclick="rejectRecharge('${r.id}')">رفض ❌</button>
+                            ` : `<span style="color:#999;font-size:12px;">—</span>`}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('pendingRechargeCount').innerText = `🔄 طلبات الانتظار: ${pendingCount}`;
+        }, (error) => {
+            console.error("خطأ في تحميل طلبات الشحن:", error);
+            document.getElementById('noRechargeData').style.display = 'block';
+            document.getElementById('noRechargeData').innerHTML = '<i class="fas fa-exclamation-triangle" style="font-size:40px;display:block;margin-bottom:10px;color:var(--danger-color);"></i> خطأ في التحميل: ' + error.message;
+        });
+    }
+
+    function formatRechargeMethod(method) {
+        const methods = {
+            'bank': 'تحويل بنكي 🏦',
+            'mobile': 'محفظة موبايل 📱',
+            'cash': 'دفع نقداً 💵'
+        };
+        return methods[method] || method || '—';
+    }
+
+    function formatRechargeDate(ts) {
+        if (!ts) return '—';
+        let d;
+        if (typeof ts === 'object' && ts.seconds) {
+            d = new Date(ts.seconds * 1000);
+        } else if (typeof ts === 'object' && ts.toDate) {
+            d = ts.toDate();
+        } else {
+            d = new Date(ts);
+        }
+        return d.toLocaleDateString('ar-SA', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function approveRecharge(docId, driverId, amount, driverName) {
+        if (!confirm(`✅ تأكيد الموافقة على طلب الشحن\n\nالمندوب: ${driverName || driverId}\nالمبلغ: ${amount} أوقية\n\nسيتم إضافة المبلغ إلى رصيد المندوب في الخزينة.`)) return;
+
+        db.collection("recharge_requests").doc(docId).update({ status: 'completed' }).then(() => {
+            if (driverId) {
+                const driverDoc = db.collection('drivers').doc(driverId);
+                driverDoc.get().then((doc) => {
+                    if (doc.exists) {
+                        const currentPaid = parseFloat(doc.data().paid_balance) || 0;
+                        driverDoc.update({ paid_balance: currentPaid + amount }).then(() => {
+                            alert(`✅ تمت الموافقة على شحن ${amount} أوقية للمندوب ${driverName || driverId}\nوإضافة المبلغ إلى رصيده في الخزينة.`);
+                        }).catch((err) => {
+                            alert(`✅ تمت الموافقة ولكن حدث خطأ في تحديث رصيد الخزينة: ${err.message}`);
+                        });
+                    } else {
+                        alert(`✅ تمت الموافقة على الشحن. المندوب غير موجود في سجل الخزينة.`);
+                    }
+                });
+            } else {
+                alert(`✅ تمت الموافقة على طلب الشحن.`);
+            }
+        }).catch((err) => {
+            alert('❌ حدث خطأ أثناء الموافقة: ' + err.message);
+        });
+    }
+
+    function rejectRecharge(docId) {
+        if (!confirm('❌ هل أنت متأكد من رفض طلب الشحن هذا؟')) return;
+        db.collection("recharge_requests").doc(docId).update({ status: 'rejected' }).then(() => {
+            alert('❌ تم رفض طلب الشحن.');
+        }).catch((err) => {
+            alert('❌ حدث خطأ: ' + err.message);
+        });
+    }
+
+    // تشغيل تحميل طلبات الشحن عند تحميل الصفحة
+    setTimeout(() => { loadRechargeRequests(); }, 1000);
+
+    function searchCompanyArchive() {
+        const searchInput = document.getElementById('archiveSearchDate').value;
+        const resultBox = document.getElementById('archiveResultBox');
+        const resultContent = document.getElementById('archiveResultContent');
+
+        if (!searchInput) { alert("يرجى اختيار التاريخ!"); return; }
+
+        const targetDate = new Date(searchInput);
+        const start = new Date(targetDate.setHours(0,0,0,0)).getTime();
+        const end = new Date(targetDate.setHours(23,59,59,999)).getTime();
+
+        const formattedFrenchDate = targetDate.toLocaleDateString('fr-FR', {day: 'numeric', month: 'numeric', year: 'numeric'});
+
+        let count = 0, income = 0, totalArchiveCompanyCut = 0;
+        allCompletedOrders.forEach(order => {
+            if (order.timestamp >= start && order.timestamp <= end) {
+                count++;
+                const p = parseFloat(order.delivery_price) || 0;
+                income += p;
+                
+                const assignedDriver = allDrivers.find(d => d.id === order.assigned_driver_id);
+                const r = assignedDriver && assignedDriver.rate !== undefined ? parseFloat(assignedDriver.rate) : 20;
+                totalArchiveCompanyCut += p * (r / 100);
+            }
+        });
+
+        resultBox.style.display = "block";
+        resultContent.innerHTML = `
+            📅 <b>Date de l'archive:</b> ${formattedFrenchDate}<br>
+            📦 <b>إجمالي الطلبات الناجحة:</b> ${count} طلبات<br>
+            💰 <b>إجمالي دخل التوصيل:</b> ${income.toFixed(0)} أوقية<br>
+            🏢 <b>حصة الشركة الصافية الإجمالية:</b> ${totalArchiveCompanyCut.toFixed(0)} أوقية
+        `;
+    }
+</script>
+</body>
+</html>
